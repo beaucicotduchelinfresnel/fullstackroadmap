@@ -1,0 +1,669 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.hdr{padding:1.25rem 0 1rem;border-bottom:0.5px solid var(--border);margin-bottom:1.25rem}
+.hdr h1{font-size:19px;font-weight:500;color:var(--text-primary)}
+.hdr p{font-size:13px;color:var(--text-secondary);margin-top:3px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.stat{background:var(--surface-1);border-radius:var(--radius);padding:12px 14px}
+.stat-n{font-size:22px;font-weight:500;color:var(--text-primary)}
+.stat-l{font-size:11px;color:var(--text-secondary);margin-top:2px}
+
+.phase-tabs{display:flex;gap:5px;margin-bottom:1.25rem;flex-wrap:wrap}
+.ptab{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:0.5px solid var(--border);background:transparent;color:var(--text-secondary);font-family:var(--font-sans);transition:all .15s}
+.ptab:hover{border-color:var(--border-strong);color:var(--text-primary)}
+.ptab.on{border-color:transparent;color:#fff}
+.ptab.p1.on{background:#185FA5}
+.ptab.p2.on{background:#0F6E56}
+.ptab.p3.on{background:#854F0B}
+.ptab.p4.on{background:#533AB7}
+
+.phase-panel{display:none}
+.phase-panel.on{display:block}
+
+.phase-intro{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:1rem;padding:10px 14px;background:var(--surface-1);border-radius:var(--radius);border-left:3px solid var(--border-accent)}
+
+.day-list{display:flex;flex-direction:column;gap:7px}
+
+.day-card{border:0.5px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .15s}
+.day-card:hover{border-color:var(--border-strong)}
+.day-card.open{border-color:var(--border-stronger)}
+
+.day-head{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;user-select:none}
+.day-num{font-size:11px;font-weight:500;color:#fff;padding:2px 9px;border-radius:20px;flex-shrink:0}
+.d-blue{background:#185FA5}.d-green{background:#0F6E56}.d-amber{background:#854F0B}.d-purple{background:#533AB7}
+.day-title{font-size:13px;font-weight:500;color:var(--text-primary);flex:1;line-height:1.4}
+.day-meta{font-size:11px;color:var(--text-muted);white-space:nowrap}
+.day-arr{font-size:13px;color:var(--text-muted);transition:transform .2s;margin-left:4px}
+.day-card.open .day-arr{transform:rotate(90deg)}
+
+.day-body{display:none;padding:0 14px 14px;border-top:0.5px solid var(--border)}
+.day-card.open .day-body{display:block}
+
+.section-label{font-size:10px;font-weight:500;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px}
+
+.concepts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px}
+.concept{font-size:12px;color:var(--text-secondary);display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.dot{width:4px;height:4px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.db{background:#185FA5}.dg{background:#0F6E56}.da{background:#854F0B}.dp{background:#533AB7}
+
+.exos{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.exo{background:var(--surface-1);border-radius:var(--radius);padding:8px 11px;font-size:12px}
+.exo-top{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.exo-badge{font-size:10px;font-weight:500;padding:1px 7px;border-radius:20px}
+.eb-drill{background:var(--bg-accent);color:var(--text-accent)}
+.eb-build{background:var(--bg-success);color:var(--text-success)}
+.eb-debug{background:var(--bg-danger);color:var(--text-danger)}
+.eb-refactor{background:var(--bg-warning);color:var(--text-warning)}
+.exo-title{font-size:12px;font-weight:500;color:var(--text-primary)}
+.exo-desc{color:var(--text-secondary);line-height:1.5}
+
+.proj-box{background:var(--surface-2);border:0.5px solid var(--border);border-radius:var(--radius);padding:9px 12px}
+.proj-lbl{font-size:10px;font-weight:500;color:var(--text-muted);margin-bottom:3px}
+.proj-name{font-size:12px;font-weight:500;color:var(--text-primary)}
+.proj-desc{font-size:12px;color:var(--text-secondary);margin-top:2px;line-height:1.5}
+
+.ask-btn{margin-top:10px;width:100%;padding:7px;border:0.5px solid var(--border-strong);border-radius:var(--radius);background:transparent;font-size:12px;color:var(--text-secondary);cursor:pointer;font-family:var(--font-sans);transition:all .15s;text-align:center}
+.ask-btn:hover{background:var(--surface-1);color:var(--text-primary)}
+
+.progress-bar{height:4px;background:var(--surface-1);border-radius:2px;margin-bottom:1.25rem;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#185FA5,#0F6E56,#854F0B,#533AB7);transition:width .3s}
+</style>
+
+<div class="hdr">
+  <h1>Bootcamp Full Stack — 30 jours intensif</h1>
+  <p>C · Python · Node.js · Next.js &nbsp;|&nbsp; ~4h/jour · exercices pratiques tous les jours</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-n">30</div><div class="stat-l">jours</div></div>
+  <div class="stat"><div class="stat-n">4</div><div class="stat-l">phases</div></div>
+  <div class="stat"><div class="stat-n">60+</div><div class="stat-l">exercices</div></div>
+  <div class="stat"><div class="stat-n">8</div><div class="stat-l">projets livrables</div></div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="prog" style="width:25%"></div></div>
+
+<div class="phase-tabs">
+  <button class="ptab p1 on" onclick="show('p1',this)">⬡ Phase 1 — C & Python (J1–7)</button>
+  <button class="ptab p2" onclick="show('p2',this)">⬡ Phase 2 — Node.js (J8–16)</button>
+  <button class="ptab p3" onclick="show('p3',this)">⬡ Phase 3 — Next.js (J17–24)</button>
+  <button class="ptab p4" onclick="show('p4',this)">⬡ Phase 4 — Capstone (J25–30)</button>
+</div>
+
+<!-- PHASE 1 -->
+<div id="p1" class="phase-panel on">
+  <div class="phase-intro">Fondations logiques avec C (discipline mémoire, typage strict) puis Python (rapidité d'exécution, scripts). Cette semaine pose la rigueur de pensée algorithmique indispensable pour tout le reste.</div>
+  <div class="day-list">
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 1</span><span class="day-title">C — Variables, types, entrées/sorties</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>int, float, char, bool</div>
+          <div class="concept"><span class="dot db"></span>printf / scanf</div>
+          <div class="concept"><span class="dot db"></span>Compilation gcc</div>
+          <div class="concept"><span class="dot db"></span>Opérateurs arithmétiques</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Hello World & affichage formaté</span></div><div class="exo-desc">Affiche nom, âge, ville avec printf en une ligne formatée</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Conversions de températures</span></div><div class="exo-desc">Celsius → Fahrenheit → Kelvin avec scanf et calcul</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Calculatrice 4 opérations</span></div><div class="exo-desc">Lire 2 nombres + opérateur, afficher le résultat avec gestion division/0</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Donne-moi les corrigés commentés des 3 exercices du Jour 1 en C avec explications ligne par ligne.')">Voir les corrigés commentés ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 2</span><span class="day-title">C — Conditions, boucles, fonctions</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>if / else if / switch</div>
+          <div class="concept"><span class="dot db"></span>for, while, do-while</div>
+          <div class="concept"><span class="dot db"></span>Fonctions & prototypes</div>
+          <div class="concept"><span class="dot db"></span>return, void, paramètres</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">FizzBuzz classique</span></div><div class="exo-desc">1 à 100, Fizz si /3, Buzz si /5, FizzBuzz si les deux</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Table de multiplication</span></div><div class="exo-desc">Fonction qui affiche la table de N avec for</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Devinette de nombre</span></div><div class="exo-desc">Programme génère 1–100, user devine, hints chaud/froid, compteur tentatives</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-debug">Debug</span><span class="exo-title">Corriger 3 boucles infinies</span></div><div class="exo-desc">Identifier et corriger les bugs dans des fonctions fournies</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère 3 fonctions C buggées avec boucles pour un exercice de débogage, avec indices progressifs.')">Générer exercice de débogage ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 3</span><span class="day-title">C — Tableaux, strings, pointeurs</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>Tableaux statiques</div>
+          <div class="concept"><span class="dot db"></span>Strings (char[])</div>
+          <div class="concept"><span class="dot db"></span>Pointeurs & adresses</div>
+          <div class="concept"><span class="dot db"></span>malloc / free</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Inverser un tableau</span></div><div class="exo-desc">Inverser un tableau d'entiers en place avec pointeurs</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Compter voyelles dans une string</span></div><div class="exo-desc">Parcourir char[] et compter a,e,i,o,u,y</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Tri à bulles avec affichage étapes</span></div><div class="exo-desc">Trier un tableau et afficher chaque échange pour visualiser l'algo</div></div>
+        </div>
+        <div class="proj-box"><div class="proj-lbl">Projet fin J3</div><div class="proj-name">Mini carnet d'adresses en C</div><div class="proj-desc">Stocker 10 contacts (nom + tel), ajouter, afficher, chercher par nom</div></div>
+        <button class="ask-btn" onclick="sendPrompt('Génère l\'énoncé complet du mini carnet d\'adresses en C avec les contraintes techniques et les tests attendus.')">Énoncé complet projet J3 ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 4</span><span class="day-title">Python — Bases, listes, dicts, fichiers</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>Syntaxe Python vs C</div>
+          <div class="concept"><span class="dot db"></span>List, dict, tuple, set</div>
+          <div class="concept"><span class="dot db"></span>Comprehensions</div>
+          <div class="concept"><span class="dot db"></span>Lecture/écriture fichiers</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">10 one-liners Python</span></div><div class="exo-desc">Filtrer pairs, trouver max, compter mots, inverser string, etc.</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Analyseur de texte</span></div><div class="exo-desc">Lire un fichier .txt, compter mots, fréquence par lettre, top 5 mots</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-refactor">Refactor</span><span class="exo-title">Réécrire le carnet C en Python</span></div><div class="exo-desc">Même logique, mais avec dict + JSON. Comparer les deux approches</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère 10 exercices one-liner Python avec solutions pour un développeur venant du C.')">10 one-liners Python ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 5</span><span class="day-title">Python — POO & modules</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>Classes & __init__</div>
+          <div class="concept"><span class="dot db"></span>Héritage & super()</div>
+          <div class="concept"><span class="dot db"></span>Modules & pip</div>
+          <div class="concept"><span class="dot db"></span>try / except / finally</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Classe BankAccount</span></div><div class="exo-desc">deposit(), withdraw(), balance, historique des transactions</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Héritage Formes géométriques</span></div><div class="exo-desc">Shape → Circle, Rectangle, Triangle avec area() et perimeter()</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Gestion d'exceptions</span></div><div class="exo-desc">5 scénarios d'erreurs à attraper proprement (ValueError, KeyError, etc.)</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Crée un exercice complet de POO Python : système de gestion d\'une école avec classes Student, Teacher, Course et leurs relations.')">Exercice POO système école ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 6</span><span class="day-title">Python — Scripts, CLI & APIs</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>argparse (CLI)</div>
+          <div class="concept"><span class="dot db"></span>requests (HTTP)</div>
+          <div class="concept"><span class="dot db"></span>json.load / json.dump</div>
+          <div class="concept"><span class="dot db"></span>os & shutil</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Outil CLI de conversion</span></div><div class="exo-desc">python convert.py --from usd --to htg --amount 100 via argparse</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Fetch météo API publique</span></div><div class="exo-desc">Appel OpenWeatherMap, parser JSON, afficher proprement</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Organiseur de fichiers</span></div><div class="exo-desc">Trier les fichiers d'un dossier par extension en sous-dossiers</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère le code complet de l\'outil CLI de conversion de devises en Python avec argparse et gestion d\'erreurs.')">Code CLI devises ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-blue">Jour 7</span><span class="day-title">Révision Phase 1 + Projet livrable</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Révision rapide</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot db"></span>Quiz C — 10 questions</div>
+          <div class="concept"><span class="dot db"></span>Quiz Python — 10 questions</div>
+          <div class="concept"><span class="dot db"></span>Algo classiques (palindrome, fibonacci)</div>
+          <div class="concept"><span class="dot db"></span>Relecture & refactoring code</div>
+        </div>
+        <div class="proj-box"><div class="proj-lbl">Projet livrable #1</div><div class="proj-name">Task Manager CLI (Python)</div><div class="proj-desc">Ajouter/supprimer/lister/marquer des tâches. Persistance JSON. Interface CLI propre avec argparse. README inclus.</div></div>
+        <button class="ask-btn" onclick="sendPrompt('Génère le cahier des charges complet du Task Manager CLI Python avec les critères d\'évaluation et les cas de test.')">Cahier des charges Task Manager ↗</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div id="p2" class="phase-panel">
+  <div class="phase-intro">Node.js est la colonne vertébrale du backend. 9 jours pour maîtriser Express, PostgreSQL, Prisma et JWT — avec une API REST complète à la fin.</div>
+  <div class="day-list">
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 8</span><span class="day-title">Node.js — Runtime, modules, npm</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>Event loop Node.js</div>
+          <div class="concept"><span class="dot dg"></span>CommonJS vs ESM</div>
+          <div class="concept"><span class="dot dg"></span>npm init, scripts</div>
+          <div class="concept"><span class="dot dg"></span>fs, path, http natif</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Serveur HTTP sans framework</span></div><div class="exo-desc">Répondre à / et /about avec http.createServer natif</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Lire/écrire fichiers async</span></div><div class="exo-desc">fs.promises, créer un logger de requêtes dans un fichier .log</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Script npm custom</span></div><div class="exo-desc">Créer 3 scripts utiles dans package.json (dev, build, lint)</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Explique l\'event loop Node.js avec un diagramme et des exemples de code pour un développeur Python.')">Event loop Node.js expliqué ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 9</span><span class="day-title">Express.js — Routes & middleware</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>GET, POST, PUT, DELETE</div>
+          <div class="concept"><span class="dot dg"></span>req.body, req.params, req.query</div>
+          <div class="concept"><span class="dot dg"></span>Middleware chain</div>
+          <div class="concept"><span class="dot dg"></span>Express Router</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">5 routes CRUD en mémoire</span></div><div class="exo-desc">API /users avec tableau JS en guise de "base". Tester avec Postman</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Middleware de logging</span></div><div class="exo-desc">Logger METHOD + URL + temps de réponse pour chaque requête</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Gestion d'erreurs globale</span></div><div class="exo-desc">Middleware error handler avec codes HTTP corrects (400,404,500)</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère une API Express.js CRUD /users complète avec middleware de logging et gestion d\'erreurs, avec commentaires pédagogiques.')">API Express commentée ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 10</span><span class="day-title">Async/Await, Promises & validation</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>Callbacks → Promises → async/await</div>
+          <div class="concept"><span class="dot dg"></span>Promise.all / Promise.race</div>
+          <div class="concept"><span class="dot dg"></span>Zod ou Joi validation</div>
+          <div class="concept"><span class="dot dg"></span>Try/catch en async</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-refactor">Refactor</span><span class="exo-title">Callbacks → async/await</span></div><div class="exo-desc">Réécrire 3 fonctions callback-hell en async/await propres</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Validation de schéma avec Zod</span></div><div class="exo-desc">Valider body d'une route POST /users avec schema Zod strict</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Promise.all — 3 appels parallèles</span></div><div class="exo-desc">Simuler 3 fetch() avec delay, les exécuter en parallèle, mesurer le gain</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère 3 exemples de callback-hell en Node.js à réécrire en async/await avec solution et explication.')">Exercice callback → async ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 11</span><span class="day-title">PostgreSQL & Prisma ORM</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>SQL : SELECT, INSERT, JOIN</div>
+          <div class="concept"><span class="dot dg"></span>Schema Prisma</div>
+          <div class="concept"><span class="dot dg"></span>Migrations Prisma</div>
+          <div class="concept"><span class="dot dg"></span>Relations 1-N, N-N</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">10 requêtes SQL</span></div><div class="exo-desc">SELECT avec WHERE, JOIN, ORDER BY, GROUP BY, COUNT, LIMIT</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Schéma Prisma Blog</span></div><div class="exo-desc">User → Posts → Comments avec relations, migration et seed data</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">CRUD Prisma complet</span></div><div class="exo-desc">Brancher Express sur Prisma : create, findMany, update, delete</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère un schéma Prisma complet pour une plateforme éducative avec Users, Cours, Leçons et Inscriptions, avec les relations et les migrations.')">Schéma Prisma éducatif ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 12</span><span class="day-title">Authentification JWT complète</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>bcrypt hashing</div>
+          <div class="concept"><span class="dot dg"></span>JWT access + refresh token</div>
+          <div class="concept"><span class="dot dg"></span>Middleware authGuard</div>
+          <div class="concept"><span class="dot dg"></span>Rôles (admin, user)</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Register + Login complet</span></div><div class="exo-desc">Hash mot de passe, générer tokens, stocker refresh en DB</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Middleware authGuard</span></div><div class="exo-desc">Protéger routes, vérifier token, attacher user à req</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Tester avec Postman</span></div><div class="exo-desc">Scénarios : token valide, expiré, falsifié, manquant</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère le code complet d\'un système d\'authentification JWT Node.js + Express + Prisma avec access token et refresh token.')">Système auth JWT complet ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 13</span><span class="day-title">Architecture MVC & bonnes pratiques</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>Structure MVC</div>
+          <div class="concept"><span class="dot dg"></span>Controllers / Services / Repos</div>
+          <div class="concept"><span class="dot dg"></span>Variables d'env (.env)</div>
+          <div class="concept"><span class="dot dg"></span>Nodemon & ESLint</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-refactor">Refactor</span><span class="exo-title">Restructurer l'API en MVC</span></div><div class="exo-desc">Séparer routes / controllers / services / prisma client</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Config .env + validation</span></div><div class="exo-desc">Valider toutes les variables d'env au démarrage avec Zod</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">ESLint + Prettier</span></div><div class="exo-desc">Configurer les outils, corriger les 10 erreurs dans le code fourni</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Montre-moi la structure de dossiers idéale pour une API Node.js + Express + Prisma en architecture MVC avec exemples de fichiers.')">Structure MVC Node.js ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 14</span><span class="day-title">Tests avec Jest & upload de fichiers</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>Unit tests avec Jest</div>
+          <div class="concept"><span class="dot dg"></span>Integration tests Supertest</div>
+          <div class="concept"><span class="dot dg"></span>Upload Multer</div>
+          <div class="concept"><span class="dot dg"></span>Stockage Cloudinary</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Tests unitaires services</span></div><div class="exo-desc">Tester les fonctions du service User (create, find, validate)</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Tests intégration Supertest</span></div><div class="exo-desc">Tester POST /auth/login avec différents cas (succès, mauvais mdp)</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Route upload avatar</span></div><div class="exo-desc">POST /users/avatar avec Multer, validation type/taille, retour URL</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère des tests Jest + Supertest complets pour une route POST /auth/login avec tous les cas limites.')">Tests auth avec Jest ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 15</span><span class="day-title">Déploiement backend — Railway / Render</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot dg"></span>Git & GitHub workflow</div>
+          <div class="concept"><span class="dot dg"></span>Railway / Render deploy</div>
+          <div class="concept"><span class="dot dg"></span>Postgres cloud (Supabase)</div>
+          <div class="concept"><span class="dot dg"></span>Variables d'env en prod</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Déployer l'API sur Railway</span></div><div class="exo-desc">Push GitHub → déploiement auto, tester les routes en prod</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Documenter l'API avec Swagger</span></div><div class="exo-desc">swagger-jsdoc + swagger-ui-express sur /api-docs</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">CORS, rate limiting, helmet</span></div><div class="exo-desc">Sécuriser l'API pour la prod avec les middlewares essentiels</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Guide étape par étape pour déployer une API Node.js + Prisma sur Railway avec Supabase pour la base de données.')">Guide déploiement Railway ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-green">Jour 16</span><span class="day-title">Révision Phase 2 + Projet livrable</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="proj-box"><div class="proj-lbl">Projet livrable #2</div><div class="proj-name">API REST Blog complet</div><div class="proj-desc">Auth JWT, CRUD Posts/Comments, upload image, pagination, tests, Swagger, déployé sur Railway. README + URL publique.</div></div>
+        <button class="ask-btn" onclick="sendPrompt('Génère la checklist complète de l\'API Blog avec les critères de validation et les points à vérifier avant livraison.')">Checklist projet API Blog ↗</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div id="p3" class="phase-panel">
+  <div class="phase-intro">React puis Next.js App Router — le duo qui domine le frontend moderne. 8 jours pour passer de zéro à une app full stack déployée sur Vercel.</div>
+  <div class="day-list">
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 17</span><span class="day-title">React — Composants, props, state</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>JSX & composants</div>
+          <div class="concept"><span class="dot da"></span>Props & children</div>
+          <div class="concept"><span class="dot da"></span>useState & re-render</div>
+          <div class="concept"><span class="dot da"></span>Listes & key</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">5 composants isolés</span></div><div class="exo-desc">Button, Badge, Avatar, Card, Input — props typées avec TypeScript</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Todo list interactive</span></div><div class="exo-desc">Ajouter, cocher, supprimer des tâches. Filtrer par statut</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Compteur multi-boutons</span></div><div class="exo-desc">+1, -1, ×2, reset. State partagé entre composants enfants</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère 5 exercices React progressifs sur les composants et le state pour un développeur backend venant de Node.js.')">Exercices React débutant ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 18</span><span class="day-title">React — Hooks avancés & effets</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>useEffect & cleanup</div>
+          <div class="concept"><span class="dot da"></span>useRef, useMemo, useCallback</div>
+          <div class="concept"><span class="dot da"></span>Context API</div>
+          <div class="concept"><span class="dot da"></span>Custom hooks</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Hook useFetch personnalisé</span></div><div class="exo-desc">useEffect + fetch + état loading/data/error réutilisable</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Theme switcher avec Context</span></div><div class="exo-desc">ThemeContext, useTheme hook, toggle dark/light global</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Debounce avec useRef</span></div><div class="exo-desc">Champ de recherche qui attend 300ms avant de déclencher l'appel</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Explique useEffect avec ses pièges courants (memory leaks, deps array) et des exemples concrets.')">Maîtriser useEffect ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 19</span><span class="day-title">Next.js — App Router & routing</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>App Router (Next 14+)</div>
+          <div class="concept"><span class="dot da"></span>layout.tsx & page.tsx</div>
+          <div class="concept"><span class="dot da"></span>Routes dynamiques [slug]</div>
+          <div class="concept"><span class="dot da"></span>loading.tsx / error.tsx</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Site 5 pages avec layouts</span></div><div class="exo-desc">/, /blog, /blog/[slug], /contact, /about avec layout partagé</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Loading & error states</span></div><div class="exo-desc">Skeleton loader pendant fetch, page d'erreur custom avec retry</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Navigation active highlight</span></div><div class="exo-desc">Navbar avec usePathname, lien actif coloré automatiquement</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère une structure App Router Next.js complète pour un portfolio avec les fichiers layout, page, loading et error pour chaque route.')">Structure App Router complète ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 20</span><span class="day-title">Next.js — Server Components & data fetching</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>Server vs Client Components</div>
+          <div class="concept"><span class="dot da"></span>fetch() avec cache Next.js</div>
+          <div class="concept"><span class="dot da"></span>SSR / SSG / ISR</div>
+          <div class="concept"><span class="dot da"></span>Server Actions</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Page blog SSG avec API</span></div><div class="exo-desc">Fetcher des posts depuis l'API Node.js au build, génerer les pages statiques</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Server Action form submit</span></div><div class="exo-desc">Formulaire de contact sans JS client via Server Action</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-refactor">Refactor</span><span class="exo-title">Identifier Server vs Client</span></div><div class="exo-desc">Analyser 10 composants, décider lesquels ajoutent "use client" et pourquoi</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Explique la différence entre SSR, SSG et ISR dans Next.js avec des cas d\'usage concrets pour chaque stratégie.')">SSR vs SSG vs ISR ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 21</span><span class="day-title">Tailwind CSS — Design system rapide</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>Utility-first CSS</div>
+          <div class="concept"><span class="dot da"></span>Responsive (sm/md/lg/xl)</div>
+          <div class="concept"><span class="dot da"></span>Dark mode (class strategy)</div>
+          <div class="concept"><span class="dot da"></span>cn() helper + clsx</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Landing page complète</span></div><div class="exo-desc">Hero, features 3-col, pricing cards, CTA, footer — mobile first</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Dashboard sidebar layout</span></div><div class="exo-desc">Sidebar fixe, main scrollable, responsive → drawer sur mobile</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">10 composants UI</span></div><div class="exo-desc">Button variants, Input states, Badge colors, Modal, Dropdown</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère une landing page Next.js + Tailwind CSS complète pour une agence digitale haïtienne avec hero, services, contact.')">Landing page agence haïtienne ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 22</span><span class="day-title">Auth frontend — NextAuth & formulaires</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>NextAuth.js setup</div>
+          <div class="concept"><span class="dot da"></span>Credentials provider</div>
+          <div class="concept"><span class="dot da"></span>React Hook Form + Zod</div>
+          <div class="concept"><span class="dot da"></span>Protected routes middleware</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Login / Register forms</span></div><div class="exo-desc">React Hook Form, validation Zod, messages d'erreur inline</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">NextAuth Credentials</span></div><div class="exo-desc">Connecter au backend JWT, session, redirect après login</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Middleware de protection</span></div><div class="exo-desc">middleware.ts protège /dashboard/* et redirige vers /login</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Code complet NextAuth.js avec Credentials provider branché sur une API Node.js JWT externe, avec middleware de protection de routes.')">NextAuth + JWT externe ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 23</span><span class="day-title">State management & performance</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Concepts</div>
+        <div class="concepts">
+          <div class="concept"><span class="dot da"></span>Zustand (global state)</div>
+          <div class="concept"><span class="dot da"></span>React Query / SWR</div>
+          <div class="concept"><span class="dot da"></span>next/image & optimisation</div>
+          <div class="concept"><span class="dot da"></span>Dynamic imports</div>
+        </div>
+        <div class="section-label">Exercices</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Panier e-commerce Zustand</span></div><div class="exo-desc">Ajouter/retirer articles, total calculé, persisté en localStorage</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Data fetching avec SWR</span></div><div class="exo-desc">Liste de posts avec pagination, revalidation, loading optimiste</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Audit Lighthouse</span></div><div class="exo-desc">Passer de 60 à 90+ de score en appliquant 5 optimisations ciblées</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Compare Zustand vs Context API vs Redux pour la gestion d\'état dans Next.js avec recommandations selon la taille du projet.')">Zustand vs Redux vs Context ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-amber">Jour 24</span><span class="day-title">Révision Phase 3 + Projet livrable</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="proj-box"><div class="proj-lbl">Projet livrable #3</div><div class="proj-name">Frontend Blog complet déployé</div><div class="proj-desc">Next.js branché sur l'API du J16. Auth, CRUD posts, upload image, dark mode, responsive. Déployé sur Vercel. URL publique.</div></div>
+        <button class="ask-btn" onclick="sendPrompt('Génère la checklist de qualité complète pour un projet Next.js avant déploiement sur Vercel (performance, SEO, auth, responsive).')">Checklist qualité Next.js ↗</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div id="p4" class="phase-panel">
+  <div class="phase-intro">6 jours pour construire, polir et présenter un projet full stack de niveau portfolio. Chaque jour a un livrable concret. Le Jour 30 est une demo publique.</div>
+  <div class="day-list">
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-purple">Jour 25</span><span class="day-title">Conception & architecture du capstone</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Exercices / Livrables</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Choisir et cadrer le projet</span></div><div class="exo-desc">User stories, périmètre MVP strict, stack validée</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">ERD + wireframes</span></div><div class="exo-desc">Schéma de données, maquettes Figma basse fidélité des 5 écrans clés</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Repo GitHub + branches</span></div><div class="exo-desc">main, dev, feature/* — Convention de commits (Conventional Commits)</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Aide-moi à définir le MVP d\'un projet capstone full stack original et réaliste à finir en 5 jours de développement intensif.')">Définir mon projet capstone ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-purple">Jour 26</span><span class="day-title">Backend capstone — API complète</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Livrables</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">API Express + Prisma + Auth</span></div><div class="exo-desc">Toutes les routes du projet, validations, gestion d'erreurs</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Seed data réaliste</span></div><div class="exo-desc">Script Prisma seed avec données de démo cohérentes</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Déploiement Railway</span></div><div class="exo-desc">API en ligne, variables d'env config, URL documentée</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère un script de seed Prisma complet avec des données réalistes pour une app de gestion de projets.')">Script Prisma seed ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-purple">Jour 27</span><span class="day-title">Frontend capstone — Core UI</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Livrables</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Pages principales Next.js</span></div><div class="exo-desc">Toutes les pages du MVP, navigation, layouts responsives</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Connexion API + auth</span></div><div class="exo-desc">NextAuth branché, routes protégées, gestion des états</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Formulaires + mutations</span></div><div class="exo-desc">Tous les formulaires CRUD avec validation et feedback UX</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Quels sont les patterns UX essentiels à implémenter dans une app full stack (loading states, optimistic updates, error handling) ?')">Patterns UX full stack ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-purple">Jour 28</span><span class="day-title">Polish, tests & optimisations</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Livrables</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Tests E2E sur les flux critiques</span></div><div class="exo-desc">Login → action principale → logout avec Playwright ou Cypress</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">SEO & métadonnées</span></div><div class="exo-desc">metadata API Next.js, og:image, description par page</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Drill</span><span class="exo-title">Bug fixing sprint</span></div><div class="exo-desc">Liste tous les bugs restants, les prioriser, en corriger max</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère les cas de test E2E Playwright pour le flux complet login → dashboard → création d\'un item → logout.')">Tests E2E Playwright ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-purple">Jour 29</span><span class="day-title">Déploiement final & documentation</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Livrables</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Frontend sur Vercel</span></div><div class="exo-desc">Variables d'env prod, domaine custom si dispo, CI/CD GitHub</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">README professionnel</span></div><div class="exo-desc">Screenshots, stack, setup local, URL demo, licence</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Build</span><span class="exo-title">Démo vidéo 2 min</span></div><div class="exo-desc">Screen recording walkthrough des features principales</div></div>
+        </div>
+        <button class="ask-btn" onclick="sendPrompt('Génère un template de README professionnel complet pour un projet full stack Next.js + Node.js avec badges, screenshots placeholder et sections.')">Template README pro ↗</button>
+      </div>
+    </div>
+
+    <div class="day-card" onclick="toggle(this)">
+      <div class="day-head"><span class="day-num d-purple">Jour 30</span><span class="day-title">Demo day — Présentation & bilan</span><span class="day-meta">4h</span><span class="day-arr">›</span></div>
+      <div class="day-body">
+        <div class="section-label">Programme</div>
+        <div class="exos">
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Présenter</span><span class="exo-title">Demo live 10 min</span></div><div class="exo-desc">Pitch du projet, walkthrough des features, architecture expliquée</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-drill">Révision</span><span class="exo-title">Code review croisée</span></div><div class="exo-desc">Reviewer le code d'un pair, donner 3 points forts et 3 à améliorer</div></div>
+          <div class="exo"><div class="exo-top"><span class="exo-badge eb-build">Plan</span><span class="exo-title">Roadmap J31+</span></div><div class="exo-desc">Identifier les 3 lacunes à combler : algo, TypeScript avancé, DevOps</div></div>
+        </div>
+        <div class="proj-box"><div class="proj-lbl">Livrable final</div><div class="proj-name">Projet portfolio complet</div><div class="proj-desc">App live en production · Repo GitHub propre · README + démo vidéo · Ajouté au portfolio</div></div>
+        <button class="ask-btn" onclick="sendPrompt('Génère un template de présentation Demo Day pour un projet capstone full stack : structure du pitch 10 min avec les slides recommandées.')">Template présentation Demo Day ↗</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.phase-panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+  const map = {p1:25,p2:50,p3:75,p4:100};
+  document.getElementById('prog').style.width = map[id]+'%';
+}
+function toggle(card) { card.classList.toggle('open'); }
+</script>
